@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | TaskFlow Pro</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="app-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container" style="margin-bottom: 0;">
+          <div class="logo-icon" style="width: 32px; height: 32px; font-size: 16px; border-radius: 8px;">TF</div>
+          <div class="logo-text" style="font-size: 18px;">TaskFlow Pro</div>
+        </div>
+      </div>
+      
+      <ul class="sidebar-menu">
+        <li class="sidebar-item active" data-target="dashboard-view">
+          <a href="#" class="sidebar-item-link">
+            <i data-lucide="layout-dashboard" class="sidebar-item-icon"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item" data-target="tasks-view">
+          <a href="#" class="sidebar-item-link">
+            <i data-lucide="check-square" class="sidebar-item-icon"></i>
+            <span>My Tasks</span>
+          </a>
+        </li>
+        <li class="sidebar-item" data-target="profile-view">
+          <a href="#" class="sidebar-item-link">
+            <i data-lucide="user" class="sidebar-item-icon"></i>
+            <span>Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item" data-target="admin-view" id="adminMenuLink" style="display: none;">
+          <a href="#" class="sidebar-item-link">
+            <i data-lucide="shield-check" class="sidebar-item-icon"></i>
+            <span>Admin Portal</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-summary">
+          <div class="user-avatar" id="navAvatar">U</div>
+          <div class="user-details">
+            <div class="user-name" id="navName">Loading...</div>
+            <div class="user-role" id="navRole">User</div>
+          </div>
+          <button class="btn-logout" id="logoutBtn" title="Sign Out">
+            <i data-lucide="log-out"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="app-main">
+      <header class="app-header">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="mobile-nav-toggle" id="sidebarToggle">
+            <i data-lucide="menu"></i>
+          </button>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div id="connectionStatus" class="badge badge-status-completed" style="background: rgba(16, 185, 129, 0.05); color: var(--success-color); border: 1px solid var(--success-border); font-size: 12px; gap: 6px;">
+            <span style="display:inline-block; width: 8px; height: 8px; background: var(--success-color); border-radius: 50%;"></span>
+            Connected
+          </div>
+          <div class="user-avatar" id="headerAvatar" style="width: 36px; height: 36px; cursor: pointer;">U</div>
+        </div>
+      </header>
+
+      <div class="app-content">
+        <!-- Alert Notification Box -->
+        <div id="appAlertBox" class="alert" style="display: none;">
+          <span id="appAlertText"></span>
+        </div>
+
+        <!-- ================= VIEW 1: DASHBOARD ANALYTICS ================= -->
+        <section id="dashboard-view" class="view-section">
+          <!-- Statistics Cards Row -->
+          <div class="dashboard-grid">
+            <div class="stat-card">
+              <div class="stat-icon-wrapper" style="background: rgba(99, 102, 241, 0.1); color: var(--primary-color);">
+                <i data-lucide="clipboard-list" class="stat-icon"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="statsTotal">0</div>
+                <div class="stat-label">Total Tasks</div>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon-wrapper" style="background: var(--success-bg); color: var(--success-color);">
+                <i data-lucide="check-circle-2" class="stat-icon"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="statsCompleted">0</div>
+                <div class="stat-label">Completed Tasks</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper" style="background: var(--warning-bg); color: var(--warning-color);">
+                <i data-lucide="clock" class="stat-icon"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="statsPending">0</div>
+                <div class="stat-label">Pending Tasks</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper" style="background: var(--info-bg); color: var(--info-color);">
+                <i data-lucide="percent" class="stat-icon"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="statsRate">0%</div>
+                <div class="stat-label">Completion Rate</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="analytics-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Task Completion Trend</h3>
+                <span class="badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-secondary);">Last 7 Days</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+            
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Tasks by Priority</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="priorityChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Tasks -->
+          <div class="section-card">
+            <div class="section-header">
+              <h2 class="section-title">Recent Active Tasks</h2>
+              <button class="btn btn-primary btn-sm" id="dashboardQuickAddTaskBtn">
+                <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                New Task
+              </button>
+            </div>
+            <div class="section-body" style="padding: 0;">
+              <div class="table-wrapper">
+                <table class="data-table" id="recentTasksTable">
+                  <thead>
+                    <tr>
+                      <th class="checkbox-col"></th>
+                      <th>Title</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                      <th>Due Date</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentTasksBody">
+                    <tr>
+                      <td colspan="6" style="text-align: center; color: var(--text-secondary);">Loading recent tasks...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: TASK MANAGEMENT ================= -->
+        <section id="tasks-view" class="view-section" style="display: none;">
+          <div class="section-card">
+            <div class="section-header">
+              <h2 class="section-title">Manage Tasks</h2>
+              <button class="btn btn-primary btn-sm" id="addTaskBtn">
+                <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                Create Task
+              </button>
+            </div>
+            
+            <div class="section-body">
+              <!-- Toolbar Filters -->
+              <div class="toolbar">
+                <div class="toolbar-left">
+                  <div class="search-input-wrapper">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="taskSearchInput" class="search-input" placeholder="Search tasks by title...">
+                  </div>
+                  
+                  <select id="filterStatus" class="select-filter">
+                    <option value="">All Statuses</option>
+                    <option value="todo">To Do</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                  </select>
+
+                  <select id="filterPriority" class="select-filter">
+                    <option value="">All Priorities</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+                
+                <div class="toolbar-right">
+                  <select id="sortBy" class="select-filter">
+                    <option value="created_at:desc">Newest First</option>
+                    <option value="created_at:asc">Oldest First</option>
+                    <option value="due_date:asc">Due Date (Soonest)</option>
+                    <option value="due_date:desc">Due Date (Latest)</option>
+                    <option value="priority:desc">Priority (High to Low)</option>
+                    <option value="priority:asc">Priority (Low to High)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Main Table -->
+              <div class="table-wrapper">
+                <table class="data-table" id="tasksTable">
+                  <thead>
+                    <tr>
+                      <th class="checkbox-col"></th>
+                      <th>Title</th>
+                      <th>Description</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                      <th>Due Date</th>
+                      <th style="width: 100px;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tasksBody">
+                    <tr>
+                      <td colspan="7" style="text-align: center; color: var(--text-secondary);">Loading tasks...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pagination Footer -->
+              <div class="pagination">
+                <div class="pagination-info" id="paginationInfo">
+                  Showing 0-0 of 0 tasks
+                </div>
+                <div class="pagination-controls">
+                  <button class="btn btn-secondary btn-sm" id="prevPageBtn" disabled>
+                    <i data-lucide="chevron-left" style="width: 14px; height: 14px;"></i>
+                    Previous
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="nextPageBtn" disabled>
+                    Next
+                    <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: PROFILE ================= -->
+        <section id="profile-view" class="view-section" style="display: none;">
+          <div class="profile-grid">
+            <div class="profile-card">
+              <div class="profile-avatar-lg" id="profileAvatarBig">U</div>
+              <h3 class="profile-name" id="profileNameBig">Loading...</h3>
+              <p class="profile-email" id="profileEmailBig">Loading...</p>
+              <div style="margin-top: 8px;">
+                <span class="badge" id="profileRoleBadge">User</span>
+              </div>
+              <div style="margin-top: 24px; text-align: left; width: 100%; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                <h4 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">Account Statistics</h4>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+                  <span>Created:</span>
+                  <span id="profileCreatedDate" style="color: var(--text-primary); font-weight: 500;">Loading...</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <!-- Profile details form -->
+              <div class="section-card" style="margin-bottom: 0;">
+                <div class="section-header">
+                  <h3 class="section-title">Account Details</h3>
+                </div>
+                <div class="section-body">
+                  <form id="profileDetailsForm">
+                    <div class="form-group">
+                      <label class="form-label" for="profileNameInput">Full Name</label>
+                      <div class="input-container">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="profileNameInput" class="form-input" required>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="profileEmailInput">Email Address</label>
+                      <div class="input-container">
+                        <i data-lucide="mail" class="input-icon"></i>
+                        <input type="email" id="profileEmailInput" class="form-input" readonly disabled style="opacity: 0.6; cursor: not-allowed;">
+                      </div>
+                      <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: inline-block;">Email addresses cannot be modified.</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" id="saveProfileBtn">Save Profile Changes</button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Password change form -->
+              <div class="section-card" style="margin-bottom: 0;">
+                <div class="section-header">
+                  <h3 class="section-title">Change Password</h3>
+                </div>
+                <div class="section-body">
+                  <form id="profilePasswordForm">
+                    <div class="form-group">
+                      <label class="form-label" for="oldPassword">Current Password</label>
+                      <div class="input-container">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="oldPassword" class="form-input" required>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="newPassword">New Password</label>
+                      <div class="input-container">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="newPassword" class="form-input" placeholder="Minimum 6 characters" required>
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" id="savePasswordBtn">Update Password</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: ADMIN PORTAL ================= -->
+        <section id="admin-view" class="view-section" style="display: none;">
+          <!-- Admin metrics cards -->
+          <div class="dashboard-grid" style="margin-bottom: 32px;">
+            <div class="stat-card">
+              <div class="stat-icon-wrapper" style="background: rgba(139, 92, 246, 0.1); color: #a78bfa;">
+                <i data-lucide="users" class="stat-icon"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="adminUsersCount">0</div>
+                <div class="stat-label">Total Users</div>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon-wrapper" style="background: rgba(59, 130, 246, 0.1); color: var(--info-color);">
+                <i data-lucide="activity" class="stat-icon"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="adminTasksCount">0</div>
+                <div class="stat-label">System Tasks</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper" style="background: var(--success-bg); color: var(--success-color);">
+                <i data-lucide="award" class="stat-icon"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="adminCompletionRate">0%</div>
+                <div class="stat-label">Global Success Rate</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Registered Users Section -->
+          <div class="section-card">
+            <div class="section-header">
+              <h2 class="section-title">System User Directory</h2>
+            </div>
+            <div class="section-body" style="padding: 0;">
+              <div class="table-wrapper">
+                <table class="data-table" id="adminUsersTable">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Registered On</th>
+                      <th>Status</th>
+                      <th style="width: 160px; text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminUsersBody">
+                    <tr>
+                      <td colspan="6" style="text-align: center; color: var(--text-secondary);">Loading users...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= ADD TASK MODAL ================= -->
+  <div class="modal-overlay" id="addTaskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Create New Task</h3>
+        <button class="modal-close" onclick="closeModal('addTaskModal')">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="addTaskForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="taskTitle">Task Title</label>
+            <div class="input-container">
+              <i data-lucide="type" class="input-icon"></i>
+              <input type="text" id="taskTitle" class="form-input" placeholder="Enter task name" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="taskDesc">Description</label>
+            <div class="input-container">
+              <i data-lucide="align-left" class="input-icon" style="top: 14px;"></i>
+              <textarea id="taskDesc" class="form-input" rows="3" placeholder="Enter details..." style="resize: none; padding-top: 12px; height: 90px;"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+              <label class="form-label" for="taskPriority">Priority</label>
+              <select id="taskPriority" class="select-filter" style="width: 100%;">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="taskStatus">Status</label>
+              <select id="taskStatus" class="select-filter" style="width: 100%;">
+                <option value="todo" selected>To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="taskDueDate">Due Date</label>
+            <div class="input-container">
+              <i data-lucide="calendar" class="input-icon"></i>
+              <input type="date" id="taskDueDate" class="form-input" style="padding-right: 16px;">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('addTaskModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="submitAddTaskBtn">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= EDIT TASK MODAL ================= -->
+  <div class="modal-overlay" id="editTaskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Task</h3>
+        <button class="modal-close" onclick="closeModal('editTaskModal')">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="editTaskForm">
+        <input type="hidden" id="editTaskId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="editTaskTitle">Task Title</label>
+            <div class="input-container">
+              <i data-lucide="type" class="input-icon"></i>
+              <input type="text" id="editTaskTitle" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="editTaskDesc">Description</label>
+            <div class="input-container">
+              <i data-lucide="align-left" class="input-icon" style="top: 14px;"></i>
+              <textarea id="editTaskDesc" class="form-input" rows="3" style="resize: none; padding-top: 12px; height: 90px;"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+              <label class="form-label" for="editTaskPriority">Priority</label>
+              <select id="editTaskPriority" class="select-filter" style="width: 100%;">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="editTaskStatus">Status</label>
+              <select id="editTaskStatus" class="select-filter" style="width: 100%;">
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="editTaskDueDate">Due Date</label>
+            <div class="input-container">
+              <i data-lucide="calendar" class="input-icon"></i>
+              <input type="date" id="editTaskDueDate" class="form-input">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('editTaskModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="submitEditTaskBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= INSPECT USER TASKS MODAL (ADMIN ONLY) ================= -->
+  <div class="modal-overlay" id="inspectUserModal">
+    <div class="modal" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="inspectUserModalTitle">Inspect User Tasks</h3>
+        <button class="modal-close" onclick="closeModal('inspectUserModal')">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="max-height: 450px; overflow-y: auto;">
+        <div class="table-wrapper">
+          <table class="data-table" id="inspectUserTable">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Due Date</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="inspectUserBody">
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No tasks found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('inspectUserModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Initialize icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>

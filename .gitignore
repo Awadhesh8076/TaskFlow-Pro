@@ -1,0 +1,29 @@
+# Dependency directories
+node_modules/
+backend/node_modules/
+
+# Local databases
+*.sqlite
+database.sqlite
+backend/database.sqlite
+
+# Build outputs
+dist/
+backend/dist/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+backend/.env
+
+# IDE / System files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
