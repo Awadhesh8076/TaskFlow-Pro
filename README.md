@@ -143,3 +143,5 @@ This project highlights several senior-level architectural capabilities:
 - **Secure Encrypted Handshakes**: Passwords hashed using `bcrypt` and JWT authorization guards preventing cross-tenant data queries.
 - **Glassmorphism Design Systems**: Visually stunning dashboard in dark mode styled entirely in **Vanilla CSS** without the heavy dependencies of modern web frameworks.
 - **Automated Cascade purges**: Uses database relations to cleanly handle deep deletions during user removals.
+
+
